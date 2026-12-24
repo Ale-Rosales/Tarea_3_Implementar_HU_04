@@ -1,0 +1,71 @@
+@model IReadOnlyList<Product>
+@{
+    ViewData["Title"] = "Administración del menú";
+}
+
+<section class="page-heading">
+    <p class="eyebrow">PANEL DE ADMINISTRACIÓN</p>
+    <h1>Administrar productos</h1>
+    <p>Activa o desactiva cada producto según su disponibilidad.</p>
+</section>
+
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="notice @(TempData["TipoMensaje"]?.ToString() == "success" ? "notice-success" : "notice-error")">
+        @mensaje
+    </div>
+}
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Producto</th>
+                <th>Descripción</th>
+                <th>Precio</th>
+                <th>Estado</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var product in Model)
+        {
+            <tr>
+                <td>@product.Id</td>
+                <td class="product-name">@product.Name</td>
+                <td>@product.Description</td>
+                <td>Q @product.Price.ToString("N2")</td>
+                <td>
+                    @if (product.IsActive)
+                    {
+                        <span class="status active">Activo</span>
+                    }
+                    else
+                    {
+                        <span class="status inactive">Inactivo</span>
+                    }
+                </td>
+                <td>
+                    <form asp-controller="MenuAdmin" asp-action="CambiarEstado" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@product.Id" />
+                        @if (product.IsActive)
+                        {
+                            <button type="submit" class="button danger">Desactivar</button>
+                        }
+                        else
+                        {
+                            <button type="submit" class="button success">Activar</button>
+                        }
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<div class="actions">
+    <a class="button secondary" asp-controller="Menu" asp-action="Index">Ver menú del cliente</a>
+</div>
